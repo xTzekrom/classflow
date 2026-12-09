@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Choose Your Role — Avenza{% endblock %}
+{% block content %}
+<div class="max-w-xl w-full mx-auto mt-6">
+  <div class="text-center mb-6">
+    <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center text-xs font-bold mx-auto mb-3">AV</div>
+    <h1 class="text-xl font-semibold text-slate-900">Welcome to Avenza, {{ session.get('user_name') }}</h1>
+    <p class="text-xs text-slate-500 mt-1">How will you use Avenza today? Choose your workspace below.</p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <form method="POST" class="h-full">
+      <input type="hidden" name="role" value="student" />
+      <button type="submit"
+        class="w-full h-full text-left bg-white border-2 border-slate-200 hover:border-slate-900 rounded-2xl p-6 transition shadow-xs cursor-pointer group flex flex-col justify-between">
+        <div>
+          <div class="w-11 h-11 rounded-xl bg-slate-100 group-hover:bg-slate-900 group-hover:text-white text-slate-900 flex items-center justify-center text-lg font-bold mb-4 transition">
+            🎓
+          </div>
+          <h2 class="text-base font-semibold text-slate-900">I am a Student</h2>
+          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            Discover top coaching batches, scan institute QR codes, access notes & lectures, take weekly tests, and track your rank.
+          </p>
+        </div>
+        <div class="mt-5 text-xs font-semibold text-slate-900 flex items-center gap-1">
+          Continue as Student <span>→</span>
+        </div>
+      </button>
+    </form>
+
+    <form method="POST" class="h-full">
+      <input type="hidden" name="role" value="teacher" />
+      <button type="submit"
+        class="w-full h-full text-left bg-white border-2 border-slate-200 hover:border-slate-900 rounded-2xl p-6 transition shadow-xs cursor-pointer group flex flex-col justify-between">
+        <div>
+          <div class="w-11 h-11 rounded-xl bg-slate-100 group-hover:bg-slate-900 group-hover:text-white text-slate-900 flex items-center justify-center text-lg font-bold mb-4 transition">
+            🏫
+          </div>
+          <h2 class="text-base font-semibold text-slate-900">I am a Teacher / Institute</h2>
+          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            Launch your coaching profile, generate admission & attendance QRs, manage batches, upload notes, and run auto-graded tests.
+          </p>
+        </div>
+        <div class="mt-5 text-xs font-semibold text-slate-900 flex items-center gap-1">
+          Setup Coaching / Class <span>→</span>
+        </div>
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
