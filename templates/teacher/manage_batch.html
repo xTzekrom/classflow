@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Manage {{ batch.title }} — Avenza{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto pb-16 space-y-5">
+  <div class="bg-white border border-slate-200 rounded-2xl p-4">
+    <a href="{{ url_for('teacher.dashboard') }}" class="text-xs text-slate-500 hover:text-slate-900">← Back to Dashboard</a>
+    <h1 class="text-lg font-semibold text-slate-900 mt-1">{{ batch.title }}</h1>
+    <p class="text-xs text-slate-500">{{ batch.class_std }} • {{ batch.subject }} • Seats Left: {{ batch.available_seats }}/{{ batch.total_seats }}</p>
+  </div>
+
+  <!-- Daily Rotating QR Attendance -->
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-900">Daily Attendance QR Token ({{ today_str }})</h2>
+        <p class="text-xs text-slate-500">Refresh daily so students cannot mark proxy using old photos.</p>
+      </div>
+      <form method="POST">
+        <input type="hidden" name="action" value="rotate_qr" />
+        <button type="submit" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl cursor-pointer">
+          🔄 Generate New QR Token
+        </button>
+      </form>
+    </div>
+    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+      <span class="text-xs text-slate-600">Active Today's Token:</span>
+      <span class="font-mono text-sm font-bold text-slate-900">{{ current_token or 'Not generated yet' }}</span>
+    </div>
+
+    <!-- Student Roster + Manual Present/Absent -->
+    <div class="divide-y divide-slate-100 text-xs">
+      {% for enr in enrolled_students %}
+        {% set st = enr.users or {} %}
+        {% set sid = enr.student_id %}
+        {% set is_present = sid in present_map %}
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-semibold text-slate-900">{{ st.full_name or 'Student' }} <span class="text-slate-400 font-normal">({{ st.class_std or '' }})</span></p>
+            <p class="text-[11px] text-slate-500">Paid: ₹{{ enr.paid_amount }} • Due: ₹{{ enr.total_due }}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold {{ 'bg-emerald-50 text-emerald-700' if is_present else 'bg-slate-100 text-slate-600' }}">
+              {{ 'Present (' ~ present_map[sid] ~ ')' if is_present else 'Absent' }}
+            </span>
+            <form method="POST" class="inline">
+              <input type="hidden" name="action" value="mark_manual" />
+              <input type="hidden" name="student_id" value="{{ sid }}" />
+              <input type="hidden" name="status" value="{{ 'absent' if is_present else 'present' }}" />
+              <button type="submit" class="px-2.5 py-1 border border-slate-300 rounded-lg cursor-pointer">
+                {{ 'Mark Absent' if is_present else 'Mark Present' }}
+              </button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p class="py-2 text-slate-500">No students enrolled in this batch yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Add Notes / Lectures / Board SS -->
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+    <h2 class="text-sm font-semibold text-slate-900">Notes, Lectures & Board Snapshots</h2>
+    <form method="POST" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+      <input type="hidden" name="action" value="add_material" />
+      <select name="kind" class="px-3 py-2 border border-slate-300 rounded-lg bg-white">
+        <option value="note">Notes / PDF Link</option>
+        <option value="lecture">Video / Live Lecture Link</option>
+        <option value="board_ss">Digital Board Screenshot / Summary</option>
+      </select>
+      <input type="text" name="title" required placeholder="Title (e.g. Kinematics Notes)" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      <input type="text" name="url_or_content" required placeholder="Link or summary note" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      <button type="submit" class="sm:col-span-3 py-2 bg-slate-900 text-white font-semibold rounded-xl cursor-pointer">Add Material</button>
+    </form>
+
+    <div class="space-y-2 pt-2">
+      {% for m in materials %}
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-semibold text-slate-900">[{{ m.kind }}] {{ m.title }}</span>
+            <p class="text-slate-500 break-all">{{ m.url_or_content }}</p>
+          </div>
+          <form method="POST">
+            <input type="hidden" name="action" value="delete_material" />
+            <input type="hidden" name="material_id" value="{{ m.id }}" />
+            <button type="submit" class="text-rose-600 font-semibold cursor-pointer">Remove</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- MCQ Test Builder & Rank Publisher -->
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+    <h2 class="text-sm font-semibold text-slate-900">Weekly MCQ Test Builder</h2>
+    <form method="POST" class="space-y-2.5 text-xs">
+      <input type="hidden" name="action" value="create_test" />
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <input type="text" name="test_title" required placeholder="Test Name (e.g. Sunday Test 1)" class="px-3 py-2 border border-slate-300 rounded-lg" />
+        <input type="text" name="subject" placeholder="Subject" class="px-3 py-2 border border-slate-300 rounded-lg" />
+        <input type="text" name="chapter" required placeholder="Chapter" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      </div>
+      <input type="text" name="q_text" required placeholder="Question text" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+      <div class="grid grid-cols-2 gap-2">
+        <input type="text" name="opt_a" required placeholder="Option A" class="px-3 py-2 border border-slate-300 rounded-lg" />
+        <input type="text" name="opt_b" required placeholder="Option B" class="px-3 py-2 border border-slate-300 rounded-lg" />
+        <input type="text" name="opt_c" placeholder="Option C" class="px-3 py-2 border border-slate-300 rounded-lg" />
+        <input type="text" name="opt_d" placeholder="Option D" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <label class="flex items-center gap-2">
+          <span>Correct Answer:</span>
+          <select name="correct" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </label>
+        <button type="submit" class="px-4 py-2 bg-slate-900 text-white font-semibold rounded-xl cursor-pointer">Create Test</button>
+      </div>
+    </form>
+
+    <div class="space-y-2 pt-2">
+      {% for t in tests %}
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-semibold text-slate-900">{{ t.title }} ({{ t.subject }} • {{ t.chapter }})</p>
+            <p class="text-slate-500">Status: {{ 'Ranks Published' if t.results_published else 'Draft / Grading Ready' }}</p>
+          </div>
+          {% if not t.results_published %}
+            <form method="POST">
+              <input type="hidden" name="action" value="publish_results" />
+              <input type="hidden" name="test_id" value="{{ t.id }}" />
+              <button type="submit" class="px-3 py-1.5 bg-emerald-600 text-white font-semibold rounded-lg cursor-pointer">
+                Publish Ranks
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
