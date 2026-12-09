@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}ClassFlow — Coaching & Fee SaaS{% endblock %}</title>
+  <title>{% block title %}Avenza — Coaching & Fee SaaS{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,8 +20,8 @@
       <div>
         <div class="px-2.5 pb-4 mb-3 border-b border-slate-100">
           <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center text-xs font-bold">CF</div>
-            <span class="font-semibold text-sm tracking-tight text-slate-900">ClassFlow</span>
+            <div class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center text-xs font-bold">AV</div>
+            <span class="font-semibold text-sm tracking-tight text-slate-900">Avenza</span>
           </div>
           <p class="text-xs text-slate-500 mt-1.5 truncate">{{ session.get("institute_name", "Workspace") }}</p>
         </div>
@@ -42,8 +42,8 @@
       <!-- Mobile Header -->
       <header class="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
         <div class="flex items-center gap-2">
-          <div class="w-6 h-6 rounded-md bg-slate-900 text-white flex items-center justify-center text-xs font-bold">CF</div>
-          <span class="font-semibold text-sm text-slate-900">{{ session.get("institute_name", "ClassFlow") }}</span>
+          <div class="w-6 h-6 rounded-md bg-slate-900 text-white flex items-center justify-center text-xs font-bold">AV</div>
+          <span class="font-semibold text-sm text-slate-900">{{ session.get("institute_name", "Avenza") }}</span>
         </div>
         <a href="{{ url_for('auth.logout') }}" class="text-xs font-medium text-rose-600">Logout</a>
       </header>
