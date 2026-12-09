@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Student Profile — Avenza{% endblock %}
+{% block content %}
+<div class="max-w-md w-full mx-auto bg-white border border-slate-200 rounded-2xl p-6 shadow-xs mt-4">
+  <div class="mb-5">
+    <span class="inline-block px-2 py-0.5 text-[11px] font-medium bg-slate-100 text-slate-700 rounded-md mb-2">Student Setup</span>
+    <h1 class="text-lg font-semibold text-slate-900">Complete your student profile</h1>
+    <p class="text-xs text-slate-500 mt-1">We'll recommend the best batches and tutors matching your class and city.</p>
+  </div>
+
+  <form method="POST" class="space-y-3.5">
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Age or Date of Birth</label>
+        <input type="text" name="age_or_dob" required placeholder="e.g. 16 or 12/05/2010"
+          class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Class / Standard</label>
+        <select name="class_std" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-slate-900">
+          <option value="">Select Class</option>
+          <option value="Class 8">Class 8</option>
+          <option value="Class 9">Class 9</option>
+          <option value="Class 10">Class 10</option>
+          <option value="Class 11">Class 11</option>
+          <option value="Class 12">Class 12</option>
+          <option value="Dropper / Competitive">Dropper / Competitive</option>
+          <option value="College / Skill">College / Skill</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-700 mb-1">City / Town</label>
+      <input type="text" name="city" required placeholder="e.g. Hinganghat, Nagpur, Pune"
+        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900" />
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-700 mb-1">Phone Number (WhatsApp preferred)</label>
+      <input type="tel" name="phone" required placeholder="+91 9876543210"
+        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900" />
+    </div>
+
+    <button type="submit"
+      class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition cursor-pointer mt-2">
+      Open Student Dashboard
+    </button>
+  </form>
+</div>
+{% endblock %}
