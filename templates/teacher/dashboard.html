@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Institute Dashboard — Avenza{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto pb-16 space-y-5">
+  <!-- Institute Header & Share Link -->
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold text-slate-900">{{ institute.name }}</h1>
+      <p class="text-xs text-slate-500">{{ institute.city or 'India' }} • Join Slug: <span class="font-mono font-semibold text-slate-800">{{ institute.slug }}</span></p>
+    </div>
+    <div class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+      <span class="text-slate-500">Student Join Link:</span>
+      <span class="font-mono font-semibold text-slate-900">{{ request.host_url.rstrip('/') }}/join/{{ institute.slug }}</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-3 gap-3">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4">
+      <p class="text-xs text-slate-500">Enrolled Students</p>
+      <p class="text-xl font-bold text-slate-900 mt-1">{{ total_students }}</p>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-2xl p-4">
+      <p class="text-xs text-slate-500">Fees Collected</p>
+      <p class="text-xl font-bold text-emerald-700 mt-1">{{ institute.currency_symbol }}{{ total_collected }}</p>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-2xl p-4">
+      <p class="text-xs text-slate-500">Pending Dues</p>
+      <p class="text-xl font-bold text-amber-700 mt-1">{{ institute.currency_symbol }}{{ total_pending }}</p>
+    </div>
+  </div>
+
+  <!-- Create Batch Form -->
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+    <h2 class="text-sm font-semibold text-slate-900">Create New Batch</h2>
+    <p class="text-[11px] text-slate-500">
+      Tip: For Online batches, full fee is collected upfront before joining. For Offline batches, admission fee + installments apply. If offering both, create separate Online & Offline batches.
+    </p>
+
+    <form method="POST" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <input type="hidden" name="action" value="create_batch" />
+      <input type="text" name="title" required placeholder="Batch Title (e.g. Class 12 Physics)" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      <input type="text" name="class_std" required placeholder="Class / Std (e.g. Class 12)" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      <input type="text" name="subject" required placeholder="Subject (e.g. Physics)" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      <input type="text" name="teacher_name" placeholder="Teacher Name" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      <select name="mode" class="px-3 py-2 border border-slate-300 rounded-lg bg-white">
+        <option value="offline">Offline Batch (Admission + Installments)</option>
+        <option value="online">Online Batch (One-Time Upfront Fee)</option>
+      </select>
+      <input type="number" name="total_seats" value="40" min="1" required placeholder="Total Seats" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      <input type="number" step="0.01" name="admission_fee" value="500" placeholder="Admission Fee (Offline)" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      <input type="number" step="0.01" name="total_fee" value="5000" required placeholder="Total Batch / Course Fee" class="px-3 py-2 border border-slate-300 rounded-lg" />
+      <button type="submit" class="sm:col-span-2 py-2.5 bg-slate-900 text-white font-semibold rounded-xl cursor-pointer">
+        + Create Batch
+      </button>
+    </form>
+  </div>
+
+  <!-- Batches List -->
+  <div class="space-y-3">
+    <h2 class="text-sm font-semibold text-slate-900">Your Batches ({{ batches|length }})</h2>
+    {% for b in batches %}
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-semibold rounded {{ 'bg-emerald-50 text-emerald-700' if b.is_open else 'bg-rose-50 text-rose-700' }}">
+              {{ 'OPEN' if b.is_open else 'CLOSED' }}
+            </span>
+            <span class="text-[11px] font-semibold text-slate-500">{{ b.mode|upper }} • {{ b.class_std }} • {{ b.subject }}</span>
+          </div>
+          <h3 class="text-sm font-semibold text-slate-900 mt-1">{{ b.title }}</h3>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Seats Available: <strong>{{ b.available_seats }}/{{ b.total_seats }}</strong> • Fee: <strong>{{ institute.currency_symbol }}{{ b.total_fee }}</strong>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="{{ url_for('teacher.manage_batch', batch_id=b.id) }}" class="px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg">
+            Manage (QR, Notes, Tests)
+          </a>
+          <form method="POST" class="inline">
+            <input type="hidden" name="action" value="toggle_batch" />
+            <input type="hidden" name="batch_id" value="{{ b.id }}" />
+            <button type="submit" class="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded-lg cursor-pointer">
+              {{ 'Close' if b.is_open else 'Open' }}
+            </button>
+          </form>
+          <form method="POST" class="inline">
+            <input type="hidden" name="action" value="duplicate_batch" />
+            <input type="hidden" name="batch_id" value="{{ b.id }}" />
+            <button type="submit" class="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded-lg cursor-pointer">
+              Duplicate
+            </button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <p class="text-xs text-slate-500 bg-white border border-slate-200 rounded-2xl p-4">No batches created yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
